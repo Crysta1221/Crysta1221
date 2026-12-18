@@ -793,7 +793,8 @@ def images():
     return {k: v.svg() for k, v in out.items()}
 
 
-def pic(base, alt, href=None, width='100%'):
+def pic(base, alt, href=None, columns=1):
+    width = f"{90 // columns}%"
     # Top alignment removes the inline text descender gap between linked SVG slices.
     align = ' align="top"' if base.startswith(('projects', 'tile-', 'social', 'support')) else ''
     p = (
@@ -815,7 +816,7 @@ def blocks():
         pm = GH['pinned_meta'][it['name']]
         detail = f" — {it['category']}" if it['category'] else ""
         alt = f"{it['name']}{detail} ({pm['stars']} stars)"
-        tag = pic('tile-' + slug(it['name']), alt, it['url'], width='50%' if side else '100%')
+        tag = pic('tile-' + slug(it['name']), alt, it['url'], columns=2 if side else 1)
         if side:
             half_row.append(tag)
         else:
@@ -826,12 +827,12 @@ def blocks():
     return dict(
         hero=pic('hero', hero_alt, site['url']),
         github=pic('github', f"GitHub — {GH['total']:,} contributions in the last year"),
-        projects='\n'.join(works_lines) if len(works_lines)>1 else '',
+        projects=''.join(works_lines) if len(works_lines)>1 else '',
         skills=pic('skills', 'Skills: ' + ', '.join(name for *_, items in SKILL_ROWS for _, name in items)),
         socials=pic('socials', 'Socials') + ''.join(
-            pic('social-' + icon, label, url, '33.33%') for label, icon, url in SOCIALS
+            pic('social-' + icon, label, url, columns=3) for label, icon, url in SOCIALS
         ) + '\n\n' + pic('support', 'Support Me') + ''.join(
-            pic('social-' + icon, label, url, '50%') for label, icon, url in SUPPORT
+            pic('social-' + icon, label, url, columns=2) for label, icon, url in SUPPORT
         ),
     )
 
@@ -841,6 +842,8 @@ def fill(readme, parts):
         pat = re.compile(rf'(<!-- {name}:start -->)\n?.*?\n?(<!-- {name}:end -->)', re.S)
         if len(pat.findall(readme)) != 1:
             raise Stop(f'README.md must contain exactly one <!-- {name}:start --> / <!-- {name}:end --> pair')
+        if body:
+            body = '\n\n'.join(f'<p align="center">{part}</p>' for part in body.split('\n\n'))
         inner = f'\n{body}\n' if body else '\n'
         readme = pat.sub(lambda m: m[1] + inner + m[2], readme)
     return readme
