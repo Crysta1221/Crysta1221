@@ -1,0 +1,45 @@
+name: Profile README images
+
+# Rebuilds SVG assets in assets/ and generated blocks in README.md daily from public GitHub data.
+# Commits only when files actually change.
+on:
+  schedule:
+    - cron: "0 12 * * *" # 21:00 JST daily
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "readme/**"
+      - ".github/workflows/main.yml"
+
+concurrency:
+  group: readme-images
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build README images
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 readme/build.py
+
+      - name: Commit if changed
+        run: |
+          if [ -z "$(git status --porcelain -- assets README.md)" ]; then
+            echo "No changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- assets README.md
+          git commit -m "chore: update profile README images"
+          git pull --rebase origin main
+          git push origin HEAD:main
