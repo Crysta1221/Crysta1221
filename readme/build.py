@@ -794,9 +794,11 @@ def images():
 
 
 def pic(base, alt, href=None, width='100%'):
+    # Top alignment removes the inline text descender gap between linked SVG slices.
+    align = ' align="top"' if base.startswith(('projects', 'tile-', 'social', 'support')) else ''
     p = (
         f'<picture><source media="(prefers-color-scheme: dark)" srcset="assets/{base}-dark.svg">'
-        f'<img src="assets/{base}-light.svg" width="{width}" alt="{html.escape(alt)}"></picture>'
+        f'<img src="assets/{base}-light.svg" width="{width}"{align} alt="{html.escape(alt)}"></picture>'
     )
     return f'<a href="{href}">{p}</a>' if href else p
 
