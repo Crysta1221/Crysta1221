@@ -3,7 +3,7 @@
 <!-- hero:end -->
 
 <!-- github:start -->
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/github-dark.svg"><img src="assets/github-light.svg" width="90%" alt="GitHub — 1,600 contributions in the last year"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/github-dark.svg"><img src="assets/github-light.svg" width="90%" alt="GitHub — 1,663 contributions in the last year"></picture></p>
 <!-- github:end -->
 
 <!-- projects:start -->
