@@ -4,13 +4,15 @@ name: Profile README images
 # Commits only when files actually change.
 on:
   schedule:
-    - cron: "0 12 * * *" # 21:00 JST daily
+    # Avoid the start-of-hour scheduling peak.
+    - cron: "7 12 * * *" # 21:07 JST daily
   workflow_dispatch:
   push:
     branches:
       - main
     paths:
       - "readme/**"
+      - "assets/icon-*.svg"
       - ".github/workflows/main.yml"
 
 concurrency:
